@@ -1,0 +1,37 @@
+# Bumps the formula to the latest AI-sessions-dashboard release (daily, or run by hand).
+name: update
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          f=Formula/ai-sessions-dashboard.rb
+          tag=$(gh release view -R artur-faizov/AI-sessions-dashboard --json tagName -q .tagName)
+          ver=${tag#v}
+          cur=$(sed -n 's/^  version "\(.*\)"/\1/p' "$f")
+          [ "$ver" = "$cur" ] && { echo "up to date ($ver)"; exit 0; }
+          base=https://github.com/artur-faizov/AI-sessions-dashboard/releases/download/$tag
+          sed -i "s/^  version \".*\"/  version \"$ver\"/; s|/download/v[^/]*/|/download/$tag/|" "$f"
+          for a in dashboard-mac-darwin dashboard-lin-x64 dashboard-lin-arm64; do
+            new=$(curl -fsSL "$base/$a" | sha256sum | cut -d' ' -f1)
+            # the sha256 line right after this asset's url
+            sed -i "/\/$a\"/{n;s/sha256 \".*\"/sha256 \"$new\"/}" "$f"
+          done
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -am "ai-sessions-dashboard $ver"
+          git push
