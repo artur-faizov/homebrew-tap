@@ -31,6 +31,9 @@ jobs:
             # the sha256 line right after this asset's url
             sed -i "/\/$a\"/{n;s/sha256 \".*\"/sha256 \"$new\"/}" "$f"
           done
+          c=Casks/ai-sessions-dashboard.rb
+          sha=$(curl -fsSL "$base/ai-sessions-dashboard-mac.zip" | sha256sum | cut -d' ' -f1)
+          sed -i "s/^  version \".*\"/  version \"$ver\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" "$c"
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git commit -am "ai-sessions-dashboard $ver"
