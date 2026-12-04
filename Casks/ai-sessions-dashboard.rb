@@ -1,7 +1,7 @@
 # Updated automatically by .github/workflows/update.yml from the latest release.
 cask "ai-sessions-dashboard" do
-  version "3.2.6"
-  sha256 "79e2ab5e189e095982ca64eca32d46760af3850109dcb5481cfeddf44a1fbc98"
+  version "3.3.0"
+  sha256 "a57ec3713c824d07231ea1f7ed4683c619950bd8a1ac2b27f0df65e7c7dcf6a4"
 
   url "https://github.com/artur-faizov/AI-sessions-dashboard/releases/download/v#{version}/ai-sessions-dashboard-mac.zip"
   name "AI Sessions Dashboard"
